@@ -24,6 +24,24 @@ function buildExam(all: Question[], subjects: SubjectId[], origin: Origin) {
   return { ids, short };
 }
 
+/** 시험지를 만들어 응시 화면으로 이동 */
+export function startExam(o: { ids: string[]; kind: ExamDraft['kind']; title: string; minutes: number; round?: string }) {
+  const d: ExamDraft = {
+    id: `exam-${Date.now()}`,
+    kind: o.kind,
+    round: o.round,
+    title: o.title,
+    startedAt: Date.now(),
+    limitSec: o.minutes * 60,
+    elapsedSec: 0,
+    qids: o.ids,
+    picks: o.ids.map(() => null),
+    current: 0,
+  };
+  setState((st) => ({ ...st, draft: d }));
+  navigate('/exam', { run: 1 });
+}
+
 export default function Exam() {
   const route = useRoute();
   const bank = useBank();
@@ -57,19 +75,12 @@ function Lobby() {
 
   const start = () => {
     const { ids } = buildExam(bank.questions, subjects, origin);
-    const d: ExamDraft = {
-      id: `exam-${Date.now()}`,
+    startExam({
+      ids,
       kind: kind === 'full' ? 'full' : 'subject',
       title: kind === 'full' ? '실전 모의고사' : `${kind}과목 ${subjectById(kind).short} 미니`,
-      startedAt: Date.now(),
-      limitSec: minutes * 60,
-      elapsedSec: 0,
-      qids: ids,
-      picks: ids.map(() => null),
-      current: 0,
-    };
-    setState((st) => ({ ...st, draft: d }));
-    navigate('/exam', { run: 1 });
+      minutes,
+    });
   };
 
   const history = [...s.exams].sort((a, b) => b.at - a.at);
@@ -255,6 +266,7 @@ function finalize(draft: ExamDraft, byId: Map<string, Question>, usedSec: number
     id: draft.id,
     at: Date.now(),
     kind: draft.kind,
+    round: draft.round,
     title: draft.title,
     usedSec: Math.min(usedSec, draft.limitSec),
     limitSec: draft.limitSec,

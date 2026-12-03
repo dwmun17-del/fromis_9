@@ -18,7 +18,8 @@ export interface SubjectScore {
 export interface ExamRecord {
   id: string;
   at: number;
-  kind: 'full' | 'subject';
+  kind: 'full' | 'subject' | 'round';
+  round?: string; // 기출 회차 키 (예: "24-2")
   title: string;
   usedSec: number;
   limitSec: number;
@@ -31,7 +32,8 @@ export interface ExamRecord {
 
 export interface ExamDraft {
   id: string;
-  kind: 'full' | 'subject';
+  kind: 'full' | 'subject' | 'round';
+  round?: string; // 기출 회차 키 (예: "24-2")
   title: string;
   startedAt: number;
   limitSec: number;

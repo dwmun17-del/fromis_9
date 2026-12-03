@@ -7,6 +7,7 @@ import Dashboard from './pages/Dashboard';
 import Study from './pages/Study';
 import Practice from './pages/Practice';
 import Exam from './pages/Exam';
+import Rounds from './pages/Rounds';
 import WrongNote from './pages/WrongNote';
 import Stats from './pages/Stats';
 import Guide from './pages/Guide';
@@ -17,6 +18,7 @@ const NAV = [
     { path: '/', label: '대시보드' },
     { path: '/study', label: '과목별 학습' },
     { path: '/practice', label: '문제 풀기' },
+    { path: '/rounds', label: '기출 회차별' },
     { path: '/exam', label: 'CBT 모의고사' },
     { path: '/wrong', label: '오답노트', badge: 'wrong' },
   ] },
@@ -51,6 +53,9 @@ export default function App() {
       break;
     case '/exam':
       page = <Exam />;
+      break;
+    case '/rounds':
+      page = <Rounds />;
       break;
     case '/wrong':
       page = <WrongNote />;

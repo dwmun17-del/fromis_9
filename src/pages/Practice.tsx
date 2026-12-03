@@ -62,7 +62,13 @@ export default function Practice() {
   };
   if (initial.section && !initial.subject) initial.subject = Number(initial.section.split('-')[0]);
   const [cfg, setCfg] = useState<Config>(initial);
-  const [session, setSession] = useState<Question[] | null>(null);
+  const [session, setSessionState] = useState<Question[] | null>(null);
+  // 새 세션마다 풀이 화면을 새로 그린다 (결과 화면에서 '다시 풀기'로 바로 넘어갈 때 이전 답이 남지 않도록)
+  const [sessionNo, setSessionNo] = useState(0);
+  const setSession = (qs: Question[] | null) => {
+    setSessionState(qs);
+    if (qs) setSessionNo((n) => n + 1);
+  };
   const ids = p.get('ids');
 
   // 라우트 파라미터로 바로 시작 (대시보드·오답노트에서 진입)
@@ -81,7 +87,7 @@ export default function Practice() {
   }, [route, bank.ready]);
 
   if (!bank.ready) return <p className="muted">문제은행을 불러오는 중…</p>;
-  if (session) return <Session questions={session} onExit={() => navigate('/practice')} />;
+  if (session) return <Session key={sessionNo} questions={session} onExit={() => navigate('/practice')} />;
   return <Setup cfg={cfg} setCfg={setCfg} onStart={() => setSession(pickQuestions(bank.questions, cfg))} />;
 }
 
