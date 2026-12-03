@@ -13,6 +13,7 @@ export default function Rounds() {
   const exams = useStore((s) => s.exams);
   const draft = useStore((s) => s.draft);
   const rounds = useMemo(() => roundsOf(bank.questions), [bank]);
+  const missing = SUBJECTS.filter((s) => rounds.every((r) => r.bySubject[s.id] === 0));
   const years = useMemo(() => {
     const m = new Map<string, typeof rounds>();
     rounds.forEach((r) => m.set(r.year, [...(m.get(r.year) ?? []), r]));
@@ -62,15 +63,13 @@ export default function Rounds() {
       ) : (
         <>
           <p className="notice">
-            2026년까지는 5과목 체제였습니다. 문항은 2027 개정 과목 기준으로 다시 묶었기 때문에, 한 회차의 문항 수는 실제 시험 문항 수보다 적습니다.
-            {SUBJECTS.some((s) => rounds.every((r) => r.bySubject[s.id] === 0)) && (
+            2026년까지는 5과목 100문항 체제였습니다. 문항은 2027 개정 과목(4과목)으로 다시 묶었고, 교재가 비슷한 문제가 나온 회차까지 함께 표기하므로
+            한 회차의 문항 수가 실제 시험(100문항)과 조금 다를 수 있습니다.
+            {missing.length > 0 && (
               <>
                 {' '}
-                지금은{' '}
-                {SUBJECTS.filter((s) => rounds.every((r) => r.bySubject[s.id] === 0))
-                  .map((s) => `${s.id}과목`)
-                  .join('·')}{' '}
-                기출이 없습니다. 교재 1권 팩을 불러오면 함께 묶입니다.
+                지금은 {missing.map((s) => `${s.id}과목`).join('·')} 기출이 없습니다. 교재{' '}
+                {[...new Set(missing.map((s) => (s.id <= 2 ? '1권' : '2권')))].join('·')} 팩을 불러오면 함께 묶입니다.
               </>
             )}
           </p>

@@ -12,7 +12,7 @@
 | 합격 기준 | 과목당 40점, 평균 60점 | 동일 (과목당 8문항, 전체 48문항 이상) |
 
 과목 구성: ① 소프트웨어 개발 ② 데이터베이스 구축 ③ 프로그래밍 언어 활용 ④ 정보시스템 구축 관리.
-3·4과목의 장·절은 2027 수제비 기본서 2권 목차를 따릅니다(「소프트웨어 개발방법론 활용」은 4과목에 둠).
+과목별 장·절은 2027 수제비 기본서 목차를 따릅니다(1·2과목은 1권, 3·4과목은 2권). 교재처럼 자료구조는 1과목 7장 「논리 데이터 저장소 확인」에, 「소프트웨어 개발방법론 활용」은 4과목 1장에 둡니다.
 
 ## 기능
 
@@ -55,13 +55,13 @@ python3 -I tools/ocr/render-pages.py book.pdf work/qimg 11 14 17 61-86 ...
 # 3) 쪽마다 문제 JSON 작성 (tools/ocr/TRANSCRIBE_PROMPT.md 형식) → work/qjson/pNNN.json
 
 # 4) 팩으로 합치기 + 검증
-node tools/build-pack.mjs work/qjson tools/book-map-vol2.json public/packs/sinagong-2027-vol2.json
+node tools/build-pack.mjs work/qjson tools/book-map-vol1.json public/packs/sinagong-2027-vol1.json   # 1권: 1·2과목
+node tools/build-pack.mjs work/qjson tools/book-map-vol2.json public/packs/sinagong-2027-vol2.json   # 2권: 3·4과목 + 유비무환
 node tools/validate-questions.mjs
 python3 -I tools/codecheck.py public/packs/sinagong-2027-vol2.json work/codecheck   # 코드 문제 실행 검증
 ```
 
-1권(1·2과목)을 추가할 때는 `tools/book-map-vol2.json`을 복사해 `book-map-vol1.json`을 만들고
-쪽 대응(`pdfToBook`)과 단원 범위(`sections`)만 1권 목차에 맞게 바꾸면 됩니다.
+`book-map-vol*.json`에는 PDF 쪽 → 교재 쪽 대응(`pdfToBook`)과 절별 기출문제 쪽 범위(`sections`)만 들어 있습니다.
 
 ## 구조
 
