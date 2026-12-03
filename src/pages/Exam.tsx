@@ -26,9 +26,12 @@ function buildExam(all: Question[], subjects: SubjectId[], origin: Origin) {
 
 export default function Exam() {
   const route = useRoute();
+  const bank = useBank();
   const draft = useStore((s) => s.draft);
   const reviewId = route.params.get('review');
   const running = route.params.get('run') === '1' && draft;
+
+  if (!bank.ready && (reviewId || running)) return <p className="muted">문제은행을 불러오는 중…</p>;
 
   if (reviewId) return <Review id={reviewId} />;
   if (running) return <Runner draft={draft} />;
@@ -276,6 +279,19 @@ function Runner({ draft }: { draft: ExamDraft }) {
   const remaining = Math.max(0, draft.limitSec - elapsed);
   const unanswered = picks.filter((p) => p === null).length;
   const submitted = useRef(false);
+  const omrListRef = useRef<HTMLDivElement>(null);
+
+  // 현재 문항의 답안 표기란 줄이 보이도록 패널만 스크롤
+  useEffect(() => {
+    const list = omrListRef.current;
+    const row = list?.querySelector<HTMLElement>('.omr-row.cur');
+    if (!list || !row) return;
+    const lr = list.getBoundingClientRect();
+    const rr = row.getBoundingClientRect();
+    if (rr.top < lr.top || rr.bottom > lr.bottom) {
+      list.scrollTop += rr.top - lr.top - (lr.height - rr.height) / 2;
+    }
+  }, [cur]);
 
   const save = useCallback(
     (patch: Partial<ExamDraft>) => setState((s) => (s.draft && s.draft.id === draft.id ? { ...s, draft: { ...s.draft, ...patch } } : s)),
@@ -415,7 +431,7 @@ function Runner({ draft }: { draft: ExamDraft }) {
               닫기
             </button>
           </div>
-          <div className="omr-list">
+          <div className="omr-list" ref={omrListRef}>
             {groups.map((g) => (
               <div key={g.s.id}>
                 <div className="omr-sec">

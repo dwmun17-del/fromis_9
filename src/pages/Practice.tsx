@@ -67,6 +67,7 @@ export default function Practice() {
 
   // 라우트 파라미터로 바로 시작 (대시보드·오답노트에서 진입)
   useEffect(() => {
+    if (!bank.ready) return; // 문제 팩을 다 불러온 뒤에 출제
     if (ids) {
       const list = ids.split(',').map((id) => bank.byId.get(id)).filter(Boolean) as Question[];
       setSession(shuffle(list));
@@ -77,8 +78,9 @@ export default function Practice() {
       setSession(pickQuestions(bank.questions, initial));
     } else setSession(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route]);
+  }, [route, bank.ready]);
 
+  if (!bank.ready) return <p className="muted">문제은행을 불러오는 중…</p>;
   if (session) return <Session questions={session} onExit={() => navigate('/practice')} />;
   return <Setup cfg={cfg} setCfg={setCfg} onStart={() => setSession(pickQuestions(bank.questions, cfg))} />;
 }

@@ -17,6 +17,7 @@ interface BankState {
   questions: Question[];
   byId: Map<string, Question>;
   packs: PackInfo[];
+  ready: boolean; // public/packs 자동 로드 시도가 끝났는지
 }
 
 function readImported(): QuestionPack[] {
@@ -30,6 +31,7 @@ function readImported(): QuestionPack[] {
 
 let imported: QuestionPack[] = readImported();
 let folderPacks: QuestionPack[] = [];
+let ready = false;
 let bank: BankState = build();
 const listeners = new Set<() => void>();
 
@@ -51,7 +53,7 @@ function build(): BankState {
   };
   folderPacks.forEach((p) => add(p, 'local-folder'));
   imported.forEach((p) => add(p, 'imported'));
-  return { questions: all, byId: new Map(all.map((q) => [q.id, q])), packs };
+  return { questions: all, byId: new Map(all.map((q) => [q.id, q])), packs, ready };
 }
 
 function emit() {
@@ -123,11 +125,11 @@ export async function loadFolderPacks() {
       const { pack } = validatePack(await r.json());
       if (pack) loaded.push(pack);
     }
-    if (loaded.length) {
-      folderPacks = loaded;
-      emit();
-    }
+    folderPacks = loaded;
   } catch {
     /* 폴더 팩 없음 */
+  } finally {
+    ready = true;
+    emit();
   }
 }
