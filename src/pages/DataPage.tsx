@@ -162,7 +162,7 @@ export default function DataPage() {
                   <b>{p.title}</b>
                   {p.description && <div className="muted small">{p.description}</div>}
                 </td>
-                <td className="small">{{ builtin: '기본 포함', imported: '이 브라우저', 'local-folder': 'public/packs 폴더' }[p.source]}</td>
+                <td className="small">{{ builtin: '기본 포함', imported: '이 브라우저', 'local-folder': 'public/packs 폴더', bundled: '이 파일에 포함' }[p.source]}</td>
                 <td className="r num">{p.count}</td>
                 <td className="r">
                   {p.source === 'imported' && (

@@ -6,6 +6,7 @@ dist/
 # 교재(저작물)에서 추출한 데이터는 공개 저장소에 올리지 않습니다.
 # 로컬에서만 public/packs/ 에 두고 사용하세요. (README 참고)
 public/packs/
+release/
 book-data/
 *.pdf
 *.zip

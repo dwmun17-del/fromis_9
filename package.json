@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "validate:data": "node tools/validate-questions.mjs"
+    "validate:data": "node tools/validate-questions.mjs",
+    "build:pc": "vite build && node tools/build-standalone.mjs release/정처기-필기-CBT.html"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -10,7 +10,7 @@ export interface PackInfo {
   title: string;
   description?: string;
   count: number;
-  source: 'builtin' | 'imported' | 'local-folder';
+  source: 'builtin' | 'imported' | 'local-folder' | 'bundled';
 }
 
 interface BankState {
@@ -31,6 +31,7 @@ function readImported(): QuestionPack[] {
 
 let imported: QuestionPack[] = readImported();
 let folderPacks: QuestionPack[] = [];
+let folderSource: 'local-folder' | 'bundled' = 'local-folder';
 let ready = false;
 let bank: BankState = build();
 const listeners = new Set<() => void>();
@@ -51,7 +52,7 @@ function build(): BankState {
     }
     packs.push({ id: p.id, title: p.title, description: p.description, count, source });
   };
-  folderPacks.forEach((p) => add(p, 'local-folder'));
+  folderPacks.forEach((p) => add(p, folderSource));
   imported.forEach((p) => add(p, 'imported'));
   return { questions: all, byId: new Map(all.map((q) => [q.id, q])), packs, ready };
 }
@@ -112,9 +113,27 @@ export function removePack(id: string) {
   emit();
 }
 
-/** public/packs/index.json 이 있으면 자동으로 불러온다 (로컬 실행 전용, 저장소에는 포함하지 않음) */
+/** PC용 단일 HTML 파일(tools/build-standalone.mjs)에 함께 담긴 팩 — <script id="bundled-packs"> */
+function readBundledPacks(): QuestionPack[] | null {
+  const el = typeof document === 'undefined' ? null : document.getElementById('bundled-packs');
+  if (!el?.textContent) return null;
+  try {
+    const list = JSON.parse(el.textContent) as unknown[];
+    return list.map((d) => validatePack(d).pack).filter((p): p is QuestionPack => !!p);
+  } catch {
+    return null;
+  }
+}
+
+/** 파일에 담긴 팩, 또는 public/packs/index.json 의 팩을 불러온다 (저장소에는 포함하지 않음) */
 export async function loadFolderPacks() {
   try {
+    const bundled = readBundledPacks();
+    if (bundled) {
+      folderPacks = bundled;
+      folderSource = 'bundled';
+      return;
+    }
     const res = await fetch('packs/index.json', { cache: 'no-store' });
     if (!res.ok) return;
     const list = (await res.json()) as string[];
