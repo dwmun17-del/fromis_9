@@ -37,7 +37,7 @@
     { "part": 2, "from": 106, "to": 108, "section": "2-4-1" },
     { "part": 2, "from": 112, "to": 113, "section": "2-4-2" },
     { "part": 2, "from": 117, "to": 121, "section": "2-4-3" },
-    { "part": 2, "from": 124, "to": 130, "section": "2-4-4" }
+    { "part": 2, "from": 124, "to": 124, "section": "2-4-4" }
   ],
   "specialPart": 0,
   "chapterHeaderToSubject": {},
